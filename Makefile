@@ -15,7 +15,7 @@ WARN_FLAGS = -Wall -Wextra -Wpedantic -Wshadow -Wnon-virtual-dtor \
              -Wconversion -Wsign-conversion -Wnull-dereference \
              -Wdouble-promotion -Wformat=2 
 
-SOURCES = #TODO: добавить исходники
+SOURCES = caches.cpp main.cpp
 OBJECTS = $(SOURCES:%.cpp=$(BUILD_DIR)/%.o)
 DEPS = $(SOURCES:%.cpp=$(BUILD_DIR)/%.d)
 EXECUTABLE = caches.out

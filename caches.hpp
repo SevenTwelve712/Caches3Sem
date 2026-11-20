@@ -1,22 +1,27 @@
 #include <list>
 #include <unordered_map>
+#pragma once
 
 namespace Caches {
 class FIFOCache {
-protected:
   std::unordered_map<int, std::list<int>::iterator> map;
   std::list<int> order;
-  size_t capacity;
+  int capacity;
   void add_file(int file);
 
 public:
-  FIFOCache(size_t capacity);
+  FIFOCache(int capacity);
   int get_file(int file);
 };
 
-class LRUCache : FIFOCache {
+class LRUCache {
+  std::unordered_map<int, std::list<int>::iterator> map;
+  std::list<int> order;
+  int capacity;
+  void add_file(int file);
+
 public:
-  LRUCache(size_t capacity);
+  LRUCache(int capacity);
   int get_file(int file);
 };
 } // namespace Caches
