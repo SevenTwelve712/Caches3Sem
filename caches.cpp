@@ -1,80 +1,76 @@
 #include "caches.hpp"
-#include <chrono>
 #include <stdexcept>
-#include <thread>
 
 Caches::FIFOCache::FIFOCache(int capacity_)
-    : capacity(capacity_), map(capacity_), order() {
-  if (capacity <= 0) {
-    throw std::invalid_argument("Capacity must be positive");
-  }
+    : capacity(capacity_),
+      map(capacity_),
+      order()
+{
+    if (capacity <= 0) {
+        throw std::invalid_argument("Capacity must be positive");
+    }
 }
 Caches::LRUCache::LRUCache(int capacity_)
-    : capacity(capacity_), map(capacity_), order() {
-  if (capacity <= 0) {
-    throw std::invalid_argument("Capacity must be positive");
-  }
+    : capacity(capacity_),
+      map(capacity_),
+      order()
+{
+    if (capacity <= 0) {
+        throw std::invalid_argument("Capacity must be positive");
+    }
 }
 
-void Caches::FIFOCache::add_file(int file) {
-  using clock = std::chrono::steady_clock;
-  auto deadline = clock::now() + std::chrono::milliseconds(20);
-  auto start = clock::now();
-  if (order.size() == capacity) {
-    map.erase(order.back());
-    order.pop_back();
-  }
+void Caches::FIFOCache::add_file(int file)
+{
+    if (order.size() == capacity) {
+        map.erase(order.back());
+        order.pop_back();
+    }
 
-  order.push_front(file);
-  map[file] = order.begin();
-
-  std::this_thread::sleep_until(deadline);
+    order.push_front(file);
+    map[file] = order.begin();
 }
 
-void Caches::LRUCache::add_file(int file) {
-  using clock = std::chrono::steady_clock;
-  auto deadline = clock::now() + std::chrono::milliseconds(20);
+void Caches::LRUCache::add_file(int file)
+{
+    if (order.size() == capacity) {
+        map.erase(order.back());
+        order.pop_back();
+    }
 
-  if (order.size() == capacity) {
-    map.erase(order.back());
-    order.pop_back();
-  }
-
-  order.push_front(file);
-  map[file] = order.begin();
-
-  std::this_thread::sleep_until(deadline);
+    order.push_front(file);
+    map[file] = order.begin();
 }
 
-int Caches::FIFOCache::get_file(int file) {
+Caches::get_result Caches::FIFOCache::get_file(int file)
+{
+    get_result res;
 
-  using clock = std::chrono::steady_clock;
-  auto deadline = clock::now() + std::chrono::milliseconds(1);
-  if (map.find(file) == map.end()) {
-    add_file(file);
-  }
+    if (map.find(file) == map.end()) {
+        add_file(file);
+        res.found = false;
+    }
+    res.key = *map[file];
 
-  return *map[file];
-
-  std::this_thread::sleep_until(deadline);
+    return res;
 }
 
-int Caches::LRUCache::get_file(int file) {
-  using clock = std::chrono::steady_clock;
-  auto deadline = clock::now() + std::chrono::milliseconds(1);
+Caches::get_result Caches::LRUCache::get_file(int file)
+{
+    get_result res;
 
-  auto it = map.find(file);
+    auto it = map.find(file);
 
-  // промах
-  if (it == map.end()) {
-    add_file(file);
-    return *order.begin();
-  }
+    // промах
+    if (it == map.end()) {
+        add_file(file);
+        res.found = false;
+    }
 
-  // логика LRU кэша
-  else if (it->second != order.begin()) {
-    order.splice(order.begin(), order, it->second);
-  }
-  return *order.begin();
-  std::this_thread::sleep_until(deadline);
+    // логика LRU кэша
+    else if (it->second != order.begin()) {
+        order.splice(order.begin(), order, it->second);
+    }
+    res.key = *order.begin();
+    return res;
 }
