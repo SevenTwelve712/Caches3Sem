@@ -6,40 +6,40 @@
 #include <string>
 #include <vector>
 
-// 1. Тип 1: каждый из 100 файлов выбирается с одинаковой вероятностью
+// 1. РўРёРї 1: РєР°Р¶РґС‹Р№ РёР· 100 С„Р°Р№Р»РѕРІ РІС‹Р±РёСЂР°РµС‚СЃСЏ СЃ РѕРґРёРЅР°РєРѕРІРѕР№ РІРµСЂРѕСЏС‚РЅРѕСЃС‚СЊСЋ
 std::vector<int> generateUniformSequence(int length) {
     std::vector<int> seq;
-    seq.reserve(length); // заранее выделяем память под 100 000 элементов
+    seq.reserve(length); // Р·Р°СЂР°РЅРµРµ РІС‹РґРµР»СЏРµРј РїР°РјСЏС‚СЊ РїРѕРґ 100 000 СЌР»РµРјРµРЅС‚РѕРІ
 
     for (int i = 0; i < length; i++) {
-        int fileId = 1 + rand() % TOTAL_FILES; // число от 1 до 100
+        int fileId = 1 + rand() % TOTAL_FILES; // С‡РёСЃР»Рѕ РѕС‚ 1 РґРѕ 100
         seq.push_back(fileId);
     }
     return seq;
 }
 
-// 2. Тип 2: в 75% случаев файлы 1..10, в 25% случаев файлы 11..100
+// 2. РўРёРї 2: РІ 75% СЃР»СѓС‡Р°РµРІ С„Р°Р№Р»С‹ 1..10, РІ 25% СЃР»СѓС‡Р°РµРІ С„Р°Р№Р»С‹ 11..100
 std::vector<int> generateHotColdSequence(int length) {
     std::vector<int> seq;
     seq.reserve(length);
 
     for (int i = 0; i < length; i++) {
-        int chance = rand() % 100; // случайное число от 0 до 99
+        int chance = rand() % 100; // СЃР»СѓС‡Р°Р№РЅРѕРµ С‡РёСЃР»Рѕ РѕС‚ 0 РґРѕ 99
         int fileId;
 
         if (chance < 75) {
-            fileId = 1 + rand() % 10;  // 75% случаев: файлы 1..10
+            fileId = 1 + rand() % 10;  // 75% СЃР»СѓС‡Р°РµРІ: С„Р°Р№Р»С‹ 1..10
         } else {
-            fileId = 11 + rand() % 90; // 25% случаев: файлы 11..100
+            fileId = 11 + rand() % 90; // 25% СЃР»СѓС‡Р°РµРІ: С„Р°Р№Р»С‹ 11..100
         }
         seq.push_back(fileId);
     }
     return seq;
 }
 
-// 3. Проверка последовательности на алгоритме FIFO
+// 3. РџСЂРѕРІРµСЂРєР° РїРѕСЃР»РµРґРѕРІР°С‚РµР»СЊРЅРѕСЃС‚Рё РЅР° Р°Р»РіРѕСЂРёС‚РјРµ FIFO
 RunStats testFIFO(const std::vector<int>& requests, int cacheSize) {
-    Caches::FIFOCache cache(cacheSize); // перед каждым прогоном кэш пуст
+    Caches::FIFOCache cache(cacheSize); // РїРµСЂРµРґ РєР°Р¶РґС‹Рј РїСЂРѕРіРѕРЅРѕРј РєСЌС€ РїСѓСЃС‚
     int hits = 0;
     long long totalTime = 0;
 
@@ -59,9 +59,9 @@ RunStats testFIFO(const std::vector<int>& requests, int cacheSize) {
     return stats;
 }
 
-// 4. Проверка последовательности на алгоритме LRU
+// 4. РџСЂРѕРІРµСЂРєР° РїРѕСЃР»РµРґРѕРІР°С‚РµР»СЊРЅРѕСЃС‚Рё РЅР° Р°Р»РіРѕСЂРёС‚РјРµ LRU
 RunStats testLRU(const std::vector<int>& requests, int cacheSize) {
-    Caches::LRUCache cache(cacheSize); // перед каждым прогоном кэш пуст
+    Caches::LRUCache cache(cacheSize); // РїРµСЂРµРґ РєР°Р¶РґС‹Рј РїСЂРѕРіРѕРЅРѕРј РєСЌС€ РїСѓСЃС‚
     int hits = 0;
     long long totalTime = 0;
 
@@ -81,49 +81,49 @@ RunStats testLRU(const std::vector<int>& requests, int cacheSize) {
     return stats;
 }
 
-// 5. Демонстрация работы FIFO и LRU на короткой последовательности
+// 5. Р”РµРјРѕРЅСЃС‚СЂР°С†РёСЏ СЂР°Р±РѕС‚С‹ FIFO Рё LRU РЅР° РєРѕСЂРѕС‚РєРѕР№ РїРѕСЃР»РµРґРѕРІР°С‚РµР»СЊРЅРѕСЃС‚Рё
 void runShortDemo() {
     std::vector<int> shortSeq = {1, 2, 3, 1, 4, 1, 5, 1};
     int demoCapacity = 3;
 
-    std::cout << "=== ДЕМОНСТРАЦИЯ НА КОРОТКОЙ ПОСЛЕДОВАТЕЛЬНОСТИ ===\n";
-    std::cout << "Запросы: 1, 2, 3, 1, 4, 1, 5, 1 | Размер кэша: " << demoCapacity << "\n\n";
+    std::cout << "=== Р”Р•РњРћРќРЎРўР РђР¦РРЇ РќРђ РљРћР РћРўРљРћР™ РџРћРЎР›Р•Р”РћР’РђРўР•Р›Р¬РќРћРЎРўР ===\n";
+    std::cout << "Р—Р°РїСЂРѕСЃС‹: 1, 2, 3, 1, 4, 1, 5, 1 | Р Р°Р·РјРµСЂ РєСЌС€Р°: " << demoCapacity << "\n\n";
 
-    std::cout << "--- Алгоритм FIFO ---\n";
+    std::cout << "--- РђР»РіРѕСЂРёС‚Рј FIFO ---\n";
     Caches::FIFOCache fifo(demoCapacity);
     for (size_t i = 0; i < shortSeq.size(); i++) {
         Caches::get_result res = fifo.get_file(shortSeq[i]);
-        std::cout << "Шаг " << (i + 1) << " | Запрос файла " << shortSeq[i] << " -> "
-                  << (res.found ? "ПОПАДАНИЕ ( 1 мс)" : "ПРОМАХ    (20 мс)") << "\n";
+        std::cout << "РЁР°Рі " << (i + 1) << " | Р—Р°РїСЂРѕСЃ С„Р°Р№Р»Р° " << shortSeq[i] << " -> "
+                  << (res.found ? "РџРћРџРђР”РђРќРР• ( 1 РјСЃ)" : "РџР РћРњРђРҐ    (20 РјСЃ)") << "\n";
     }
     RunStats fifoStats = testFIFO(shortSeq, demoCapacity);
     std::cout << std::fixed << std::setprecision(2);
-    std::cout << "Итог FIFO: без загрузки = " << fifoStats.hitPercent
-              << "%, ср. время = " << fifoStats.avgTimeMs << " мс\n\n";
+    std::cout << "РС‚РѕРі FIFO: Р±РµР· Р·Р°РіСЂСѓР·РєРё = " << fifoStats.hitPercent
+              << "%, СЃСЂ. РІСЂРµРјСЏ = " << fifoStats.avgTimeMs << " РјСЃ\n\n";
 
-    std::cout << "--- Алгоритм LRU ---\n";
+    std::cout << "--- РђР»РіРѕСЂРёС‚Рј LRU ---\n";
     Caches::LRUCache lru(demoCapacity);
     for (size_t i = 0; i < shortSeq.size(); i++) {
         Caches::get_result res = lru.get_file(shortSeq[i]);
-        std::cout << "Шаг " << (i + 1) << " | Запрос файла " << shortSeq[i] << " -> "
-                  << (res.found ? "ПОПАДАНИЕ ( 1 мс)" : "ПРОМАХ    (20 мс)") << "\n";
+        std::cout << "РЁР°Рі " << (i + 1) << " | Р—Р°РїСЂРѕСЃ С„Р°Р№Р»Р° " << shortSeq[i] << " -> "
+                  << (res.found ? "РџРћРџРђР”РђРќРР• ( 1 РјСЃ)" : "РџР РћРњРђРҐ    (20 РјСЃ)") << "\n";
     }
     RunStats lruStats = testLRU(shortSeq, demoCapacity);
-    std::cout << "Итог LRU:  без загрузки = " << lruStats.hitPercent
-              << "%, ср. время = " << lruStats.avgTimeMs << " мс\n\n";
+    std::cout << "РС‚РѕРі LRU:  Р±РµР· Р·Р°РіСЂСѓР·РєРё = " << lruStats.hitPercent
+              << "%, СЃСЂ. РІСЂРµРјСЏ = " << lruStats.avgTimeMs << " РјСЃ\n\n";
 }
 
-// 6. Таблица всех 12 сочетаний
+// 6. РўР°Р±Р»РёС†Р° РІСЃРµС… 12 СЃРѕС‡РµС‚Р°РЅРёР№
 void runFullExperiment() {
     int cacheSizes[3] = {5, 10, 20};
 
-    std::cout << "=== ОСНОВНОЙ ЭКСПЕРИМЕНТ (10 серий по 100 000 запросов) ===\n";
+    std::cout << "=== РћРЎРќРћР’РќРћР™ Р­РљРЎРџР•Р РРњР•РќРў (10 СЃРµСЂРёР№ РїРѕ 100 000 Р·Р°РїСЂРѕСЃРѕРІ) ===\n";
     std::cout << "-----------------------------------------------------------------------\n";
-    std::cout << "| Тип запросов     | Кэш | Алгоритм | Без загрузки (%) | Ср. время (мс) |\n";
+    std::cout << "| РўРёРї Р·Р°РїСЂРѕСЃРѕРІ     | РљСЌС€ | РђР»РіРѕСЂРёС‚Рј | Р‘РµР· Р·Р°РіСЂСѓР·РєРё (%) | РЎСЂ. РІСЂРµРјСЏ (РјСЃ) |\n";
     std::cout << "-----------------------------------------------------------------------\n";
     std::cout << std::fixed << std::setprecision(2);
 
-    // type = 1 равномерный выбор файлов; 
+    // type = 1 СЂР°РІРЅРѕРјРµСЂРЅС‹Р№ РІС‹Р±РѕСЂ С„Р°Р№Р»РѕРІ; 
     // type = 2 75% (1..10) / 25% (11..100)
     for (int type = 1; type <= 2; type++) {
         double fifoHitSum[3] = {0.0, 0.0, 0.0};
@@ -131,7 +131,7 @@ void runFullExperiment() {
         double lruHitSum[3] = {0.0, 0.0, 0.0};
         double lruTimeSum[3] = {0.0, 0.0, 0.0};
 
-        // Генерируем 10 последовательностей и каждую проверяем на всех настройках
+        // Р“РµРЅРµСЂРёСЂСѓРµРј 10 РїРѕСЃР»РµРґРѕРІР°С‚РµР»СЊРЅРѕСЃС‚РµР№ Рё РєР°Р¶РґСѓСЋ РїСЂРѕРІРµСЂСЏРµРј РЅР° РІСЃРµС… РЅР°СЃС‚СЂРѕР№РєР°С…
         for (int seqIdx = 0; seqIdx < SEQUENCES_COUNT; seqIdx++) {
             std::vector<int> requests;
             if (type == 1) {
@@ -151,7 +151,7 @@ void runFullExperiment() {
             }
         }
 
-        std::string typeLabel = (type == 1) ? "Тип 1 (равном.) " : "Тип 2 (75% / 25%)";
+        std::string typeLabel = (type == 1) ? "РўРёРї 1 (СЂР°РІРЅРѕРј.) " : "РўРёРї 2 (75% / 25%)";
 
         for (int s = 0; s < 3; s++) {
             std::cout << "| " << typeLabel
