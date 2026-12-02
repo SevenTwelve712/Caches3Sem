@@ -1,24 +1,14 @@
-#include "caches.hpp"
-#include <vector>
+#include "tests.hpp"
+#include <clocale>
+#include <cstdlib>
+#include <ctime>
 
 int main() {
-  std::vector<int> ppppppiska{1, 2, 3, 4};
-  int capacity = 4;
+    setlocale(LC_ALL, "Russian");
+    srand((unsigned int)time(0));
 
-  std::vector<int> test{2, 4, 5, 1, 6};
+    runShortDemo();      // короткая демонстрация FIFO и LRU
+    runFullExperiment(); // расчёт таблицы на 12 сочетаний
 
-  Caches::FIFOCache fifo(capacity);
-  Caches::LRUCache lru(capacity);
-
-  for (int elem : ppppppiska) {
-    fifo.get_file(elem);
-    lru.get_file(elem);
-  }
-
-  int elem_;
-  for (int elem : test) {
-    elem_ = fifo.get_file(elem);
-    elem_ = lru.get_file(elem);
-  }
-  return 0;
+    return 0;
 }
