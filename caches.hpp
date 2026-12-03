@@ -9,27 +9,37 @@ struct get_result
     int key;
 };
 
-class FIFOCache
+class BaseCache
 {
     std::unordered_map<int, std::list<int>::iterator> map;
     std::list<int> order;
-    int capacity;
+    size_t capacity;
+
     void add_file(int file);
+    virtual void on_hit(std::list<int>::iterator it) {};
+
+  protected:
+    void move_to_front(std::list<int>::iterator &it);
 
   public:
-    FIFOCache(int capacity);
+    BaseCache(size_t capacity_);
+    virtual ~BaseCache() = default;
+
     get_result get_file(int file);
+    const std::list<int> &get_state() const;
 };
 
-class LRUCache
+class FIFOCache : public BaseCache
 {
-    std::unordered_map<int, std::list<int>::iterator> map;
-    std::list<int> order;
-    int capacity;
-    void add_file(int file);
+  public:
+    using BaseCache::BaseCache;
+};
+
+class LRUCache : public BaseCache
+{
+    void on_hit(std::list<int>::iterator it) override;
 
   public:
-    LRUCache(int capacity);
-    get_result get_file(int file);
+    using BaseCache::BaseCache;
 };
 } // namespace Caches

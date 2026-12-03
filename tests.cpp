@@ -7,7 +7,8 @@
 #include <vector>
 
 // 1. Тип 1: каждый из 100 файлов выбирается с одинаковой вероятностью
-std::vector<int> generateUniformSequence(int length) {
+std::vector<int> generateUniformSequence(int length)
+{
     std::vector<int> seq;
     seq.reserve(length); // заранее выделяем память под 100 000 элементов
 
@@ -19,7 +20,8 @@ std::vector<int> generateUniformSequence(int length) {
 }
 
 // 2. Тип 2: в 75% случаев файлы 1..10, в 25% случаев файлы 11..100
-std::vector<int> generateHotColdSequence(int length) {
+std::vector<int> generateHotColdSequence(int length)
+{
     std::vector<int> seq;
     seq.reserve(length);
 
@@ -28,8 +30,9 @@ std::vector<int> generateHotColdSequence(int length) {
         int fileId;
 
         if (chance < 75) {
-            fileId = 1 + rand() % 10;  // 75% случаев: файлы 1..10
-        } else {
+            fileId = 1 + rand() % 10; // 75% случаев: файлы 1..10
+        }
+        else {
             fileId = 11 + rand() % 90; // 25% случаев: файлы 11..100
         }
         seq.push_back(fileId);
@@ -38,7 +41,8 @@ std::vector<int> generateHotColdSequence(int length) {
 }
 
 // 3. Проверка последовательности на алгоритме FIFO
-RunStats testFIFO(const std::vector<int>& requests, int cacheSize) {
+RunStats testFIFO(const std::vector<int> &requests, int cacheSize)
+{
     Caches::FIFOCache cache(cacheSize); // перед каждым прогоном кэш пуст
     int hits = 0;
     long long totalTime = 0;
@@ -48,7 +52,8 @@ RunStats testFIFO(const std::vector<int>& requests, int cacheSize) {
         if (res.found) {
             hits++;
             totalTime += HIT_TIME_MS;
-        } else {
+        }
+        else {
             totalTime += MISS_TIME_MS;
         }
     }
@@ -60,7 +65,8 @@ RunStats testFIFO(const std::vector<int>& requests, int cacheSize) {
 }
 
 // 4. Проверка последовательности на алгоритме LRU
-RunStats testLRU(const std::vector<int>& requests, int cacheSize) {
+RunStats testLRU(const std::vector<int> &requests, int cacheSize)
+{
     Caches::LRUCache cache(cacheSize); // перед каждым прогоном кэш пуст
     int hits = 0;
     long long totalTime = 0;
@@ -70,7 +76,8 @@ RunStats testLRU(const std::vector<int>& requests, int cacheSize) {
         if (res.found) {
             hits++;
             totalTime += HIT_TIME_MS;
-        } else {
+        }
+        else {
             totalTime += MISS_TIME_MS;
         }
     }
@@ -81,20 +88,49 @@ RunStats testLRU(const std::vector<int>& requests, int cacheSize) {
     return stats;
 }
 
+// Вспомогательная функция для форматирования текущего состояния кэша
+std::string formatCacheState(const Caches::BaseCache &cache, size_t capacity)
+{
+    const auto &state = cache.get_state();
+    std::string out = "[ ";
+
+    size_t count = 0;
+    for (int fileId : state) {
+        out += std::to_string(fileId);
+        if (++count < capacity) {
+            out += " | ";
+        }
+    }
+
+    // Добиваем пустые слоты прочерками, чтобы таблица не "прыгала"
+    while (count < capacity) {
+        out += "-";
+        if (++count < capacity) {
+            out += " | ";
+        }
+    }
+
+    out += " ]";
+    return out;
+}
+
 // 5. Демонстрация работы FIFO и LRU на короткой последовательности
-void runShortDemo() {
+void runShortDemo()
+{
     std::vector<int> shortSeq = {1, 2, 3, 1, 4, 1, 5, 1};
     int demoCapacity = 3;
 
     std::cout << "=== ДЕМОНСТРАЦИЯ НА КОРОТКОЙ ПОСЛЕДОВАТЕЛЬНОСТИ ===\n";
-    std::cout << "Запросы: 1, 2, 3, 1, 4, 1, 5, 1 | Размер кэша: " << demoCapacity << "\n\n";
+    std::cout << "Запросы: 1, 2, 3, 1, 4, 1, 5, 1 | Размер кэша: " << demoCapacity << "\n";
+    std::cout << "Формат кэша: [ свежий -> ... -> кандидат на вытеснение ]\n\n";
 
     std::cout << "--- Алгоритм FIFO ---\n";
     Caches::FIFOCache fifo(demoCapacity);
     for (size_t i = 0; i < shortSeq.size(); i++) {
         Caches::get_result res = fifo.get_file(shortSeq[i]);
-        std::cout << "Шаг " << (i + 1) << " | Запрос файла " << shortSeq[i] << " -> "
-                  << (res.found ? "ПОПАДАНИЕ ( 1 мс)" : "ПРОМАХ    (20 мс)") << "\n";
+        std::cout << "Шаг " << (i + 1) << " | Запрос: " << shortSeq[i] << " -> "
+                  << (res.found ? "ПОПАДАНИЕ ( 1 мс)" : "ПРОМАХ    (20 мс)")
+                  << " | Кэш: " << formatCacheState(fifo, demoCapacity) << "\n";
     }
     RunStats fifoStats = testFIFO(shortSeq, demoCapacity);
     std::cout << std::fixed << std::setprecision(2);
@@ -105,8 +141,9 @@ void runShortDemo() {
     Caches::LRUCache lru(demoCapacity);
     for (size_t i = 0; i < shortSeq.size(); i++) {
         Caches::get_result res = lru.get_file(shortSeq[i]);
-        std::cout << "Шаг " << (i + 1) << " | Запрос файла " << shortSeq[i] << " -> "
-                  << (res.found ? "ПОПАДАНИЕ ( 1 мс)" : "ПРОМАХ    (20 мс)") << "\n";
+        std::cout << "Шаг " << (i + 1) << " | Запрос: " << shortSeq[i] << " -> "
+                  << (res.found ? "ПОПАДАНИЕ ( 1 мс)" : "ПРОМАХ    (20 мс)")
+                  << " | Кэш: " << formatCacheState(lru, demoCapacity) << "\n";
     }
     RunStats lruStats = testLRU(shortSeq, demoCapacity);
     std::cout << "Итог LRU:  без загрузки = " << lruStats.hitPercent
@@ -114,7 +151,8 @@ void runShortDemo() {
 }
 
 // 6. Таблица всех 12 сочетаний
-void runFullExperiment() {
+void runFullExperiment()
+{
     int cacheSizes[3] = {5, 10, 20};
 
     std::cout << "=== ОСНОВНОЙ ЭКСПЕРИМЕНТ (10 серий по 100 000 запросов) ===\n";
@@ -123,7 +161,7 @@ void runFullExperiment() {
     std::cout << "-----------------------------------------------------------------------\n";
     std::cout << std::fixed << std::setprecision(2);
 
-    // type = 1 равномерный выбор файлов; 
+    // type = 1 равномерный выбор файлов;
     // type = 2 75% (1..10) / 25% (11..100)
     for (int type = 1; type <= 2; type++) {
         double fifoHitSum[3] = {0.0, 0.0, 0.0};
@@ -136,7 +174,8 @@ void runFullExperiment() {
             std::vector<int> requests;
             if (type == 1) {
                 requests = generateUniformSequence(SEQUENCE_LENGTH);
-            } else {
+            }
+            else {
                 requests = generateHotColdSequence(SEQUENCE_LENGTH);
             }
 
