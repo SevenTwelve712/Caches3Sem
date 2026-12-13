@@ -1,5 +1,5 @@
 #include "tests.hpp"
-#include "caches.hpp"
+#include "../src/caches.hpp"
 #include <cstdlib>
 #include <iomanip>
 #include <iostream>
@@ -40,10 +40,9 @@ std::vector<int> generateHotColdSequence(int length)
     return seq;
 }
 
-// 3. Проверка последовательности на алгоритме FIFO
-RunStats testFIFO(const std::vector<int> &requests, int cacheSize)
+// 3. Базовая функция для тестирования кэша
+RunStats testCache(Caches::BaseCache cache, const std::vector<int> &requests)
 {
-    Caches::FIFOCache cache(cacheSize); // перед каждым прогоном кэш пуст
     int hits = 0;
     long long totalTime = 0;
 
@@ -64,28 +63,18 @@ RunStats testFIFO(const std::vector<int> &requests, int cacheSize)
     return stats;
 }
 
-// 4. Проверка последовательности на алгоритме LRU
+// 4. Проверка последовательности на алгоритме FIFO
+RunStats testFIFO(const std::vector<int> &requests, int cacheSize)
+{
+    Caches::FIFOCache cache(cacheSize); // перед каждым прогоном кэш пуст
+    return testCache(cache, requests);
+}
+
+// 5. Проверка последовательности на алгоритме LRU
 RunStats testLRU(const std::vector<int> &requests, int cacheSize)
 {
     Caches::LRUCache cache(cacheSize); // перед каждым прогоном кэш пуст
-    int hits = 0;
-    long long totalTime = 0;
-
-    for (size_t i = 0; i < requests.size(); i++) {
-        Caches::get_result res = cache.get_file(requests[i]);
-        if (res.found) {
-            hits++;
-            totalTime += HIT_TIME_MS;
-        }
-        else {
-            totalTime += MISS_TIME_MS;
-        }
-    }
-
-    RunStats stats;
-    stats.hitPercent = (double)hits / requests.size() * 100.0;
-    stats.avgTimeMs = (double)totalTime / requests.size();
-    return stats;
+    return testCache(cache, requests);
 }
 
 // Вспомогательная функция для форматирования текущего состояния кэша
@@ -114,7 +103,7 @@ std::string formatCacheState(const Caches::BaseCache &cache, size_t capacity)
     return out;
 }
 
-// 5. Демонстрация работы FIFO и LRU на короткой последовательности
+// 6. Демонстрация работы FIFO и LRU на короткой последовательности
 void runShortDemo()
 {
     std::vector<int> shortSeq = {1, 2, 3, 1, 4, 1, 5, 1};
@@ -150,7 +139,7 @@ void runShortDemo()
               << "%, ср. время = " << lruStats.avgTimeMs << " мс\n\n";
 }
 
-// 6. Таблица всех 12 сочетаний
+// 7. Таблица всех 12 сочетаний
 void runFullExperiment()
 {
     int cacheSizes[3] = {5, 10, 20};

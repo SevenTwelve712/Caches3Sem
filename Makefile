@@ -1,43 +1,40 @@
 DEBUG ?= 0
-CXXFLAGS = -std=c++20 -MMD -MP
+CXXFLAGS = -std=c++20 -MMD -MP -Iinclude -Isrc
 ifeq ($(DEBUG), 1)
 	CXXFLAGS += -O0 -g
 else
 	CXXFLAGS += -O2
 endif
 
-# прочие флаги
 BUILD_DIR = build
-
 CXX = g++
 WARN_FLAGS = -Wall -Wextra -Wpedantic -Wshadow -Wnon-virtual-dtor \
              -Wold-style-cast -Wcast-align -Wunused -Woverloaded-virtual \
              -Wconversion -Wsign-conversion -Wnull-dereference \
-             -Wdouble-promotion -Wformat=2 
+             -Wdouble-promotion -Wformat=2
 
-SOURCES = caches.cpp tests.cpp main.cpp
+SOURCES = src/caches.cpp tests/tests.cpp main.cpp
 OBJECTS = $(SOURCES:%.cpp=$(BUILD_DIR)/%.o)
 DEPS = $(SOURCES:%.cpp=$(BUILD_DIR)/%.d)
 EXECUTABLE = caches.out
 
-.PHONY: all clean run test
+.PHONY: all clean check_debug
 
 all: $(EXECUTABLE)
 
 $(EXECUTABLE): $(OBJECTS)
-	$(CXX) $(OBJECTS) -o $(EXECUTABLE) $(LDFLAGS)
+	$(CXX) $(OBJECTS) -o $@ $(LDFLAGS)
 
-$(BUILD_DIR)/%.o: %.cpp | $(BUILD_DIR)
+# Создаём нужную подпапку перед записью .o и .d
+$(BUILD_DIR)/%.o: %.cpp
+	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) $(WARN_FLAGS) -c $< -o $@
-
-$(BUILD_DIR):
-	mkdir -p $(BUILD_DIR)
 
 -include $(DEPS)
 
 clean:
-	rm -f $(EXECUTABLE) $(OBJECTS) $(DEPS)
-	rm -r build
+	rm -f $(EXECUTABLE)
+	rm -rf $(BUILD_DIR)
 
 check_debug:
-	echo $(DEBUG)
+	@echo $(DEBUG)

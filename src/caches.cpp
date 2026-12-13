@@ -4,7 +4,6 @@
 
 Caches::BaseCache::BaseCache(size_t capacity_)
     : map(capacity_),
-      order(capacity_),
       capacity(capacity_)
 {
     if (capacity_ == 0) {

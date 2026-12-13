@@ -1,9 +1,10 @@
-#include "tests.hpp"
+#include "tests/tests.hpp"
 #include <clocale>
 #include <cstdlib>
 #include <ctime>
 
-int main() {
+int main()
+{
     setlocale(LC_ALL, "Russian");
     srand((unsigned int)time(0));
 
