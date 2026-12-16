@@ -22,7 +22,7 @@ std::vector<int> generateUniformSequence(int length);
 std::vector<int> generateHotColdSequence(int length);
 
 // Проверка одной последовательности на конкретном алгоритме и размере кэша
-RunStats testCache(Caches::BaseCache cache, const std::vector<int> &requests);
+RunStats testCache(Caches::BaseCache &cache, const std::vector<int> &requests);
 RunStats testFIFO(const std::vector<int> &requests, int cacheSize);
 RunStats testLRU(const std::vector<int> &requests, int cacheSize);
 

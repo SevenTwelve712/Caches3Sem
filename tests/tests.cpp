@@ -41,7 +41,7 @@ std::vector<int> generateHotColdSequence(int length)
 }
 
 // 3. Базовая функция для тестирования кэша
-RunStats testCache(Caches::BaseCache cache, const std::vector<int> &requests)
+RunStats testCache(Caches::BaseCache &cache, const std::vector<int> &requests)
 {
     int hits = 0;
     long long totalTime = 0;
