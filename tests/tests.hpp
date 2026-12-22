@@ -26,6 +26,9 @@ RunStats testCache(Caches::BaseCache &cache, const std::vector<int> &requests);
 RunStats testFIFO(const std::vector<int> &requests, int cacheSize);
 RunStats testLRU(const std::vector<int> &requests, int cacheSize);
 
+// Вспомогательная функция для форматирования текущего состояния кэша
+std::string formatCacheState(const Caches::BaseCache &cache, size_t capacity)
+
 // Пошаговая демонстрация на короткой последовательности (из требований к результату)
 void runShortDemo();
 
